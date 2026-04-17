@@ -1,0 +1,87 @@
+{
+  "position": "top",
+  "spacing": 0,
+  "modules-left": [
+    "sway/workspaces",
+    "sway/mode"
+  ],
+  "modules-center": [
+    "clock"
+  ],
+  "modules-right": [
+    "tray",
+    "custom/pulseaudioicon",
+    "pulseaudio",
+    "custom/networkicon",
+    "network",
+    "custom/cpuicon",
+    "cpu",
+    "custom/memoryicon",
+    "memory"
+  ],
+  "sway/workspaces": {
+    "format": "{name}"
+  },
+  "sway/mode": {
+    "format": " {}"
+  },
+  "tray": {
+    "spacing": 8,
+    "icon-size": 12
+  },
+  "clock": {
+    "interval": 1,
+    "format": "{:%H:%M}",
+    "format-alt": "{:%d/%m/%Y}",
+    "tooltip": false
+  },
+  "custom/cpuicon": {
+    "format": " "
+  },
+  "cpu": {
+    "format": "{usage}%",
+    "interval": 2,
+    "on-click": "alacritty -e htop"
+  },
+  "custom/memoryicon": {
+    "format": "󰍛"
+  },
+  "memory": {
+    "format": "{percentage}%",
+    "interval": 2,
+    "on-click": "alacritty -e htop"
+  },
+  "custom/networkicon": {
+    "format": "󰖩"
+  },
+  "network": {
+    "format-wifi": "{icon} {signalStrength}%",
+    "format-ethernet": "{icon} {signalStrength}%",
+    "format-linked": "No IP",
+    "format-disconnected": "Offline",
+    "on-click": "alacritty --title nmtui -e nmtui",
+    "format-icons": [
+      "󰤯",
+      "󰤟",
+      "󰤢",
+      "󰤥",
+      "󰤨"
+    ]
+  },
+  "custom/pulseaudioicon": {
+    "format": "󰕾"
+  },
+  "pulseaudio": {
+    "format": "{icon} {volume}%",
+    "format-muted": "󰖁 {volume}%",
+    "format-bluetooth": "{icon} {volume}%",
+    "on-click": "pavucontrol",
+    "format-icons": {
+      "default": [
+        "󰕿",
+        "󰖀",
+        "󰕾"
+      ]
+    }
+  }
+}

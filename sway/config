@@ -1,0 +1,229 @@
+# Modifier and Directional Keys
+# Usando Alt (Mod1) porque Super não funciona
+set $mod Mod1
+set $left h
+set $down k
+set $up j
+set $right l
+
+# Defaults
+set $term kitty
+set $menu rofi -show drun -show-icons
+set $filemanager thunar
+set $lock swaylock
+
+# Window borders and gaps
+default_border pixel 2
+gaps inner 6
+
+# Input
+input type:pointer {
+    accel_profile flat # Disables mouse acceleration
+    pointer_accel 0.2
+}
+
+# Cursor theme
+seat seat0 xcursor_theme MacTahoe 24
+exec_always gsettings set org.gnome.desktop.interface cursor-theme MacTahoe
+exec_always gsettings set org.gnome.desktop.interface cursor-size 24
+
+# Keyboard layout
+input type:keyboard {
+    xkb_layout "br"
+    xkb_options "grp:alt_shift_toggle"
+}
+
+# Monitor configuration
+output HDMI-A-2 position 0,420 mode 1920x1080@144Hz
+output DP-2 position 1920,420 mode 1920x1080@144Hz
+output HDMI-A-1 position 3840,0 mode 1920x1080@100Hz transform 90
+
+# Workspaces nos monitores
+workspace 1 output DP-2
+workspace 2 output DP-2
+workspace 3 output DP-2
+workspace 4 output DP-2
+workspace 5 output DP-2
+workspace 6 output HDMI-A-2
+workspace 7 output HDMI-A-2
+workspace 8 output HDMI-A-2
+workspace 9 output HDMI-A-2
+workspace 10 output HDMI-A-2
+workspace 11 output HDMI-A-1
+workspace 12 output HDMI-A-1
+workspace 13 output HDMI-A-1
+workspace 14 output HDMI-A-1
+workspace 15 output HDMI-A-1
+
+# Idle & Lock Behavior
+exec swayidle -w timeout 1800 "$lock" # Locks the screen after 30min
+
+# Bar & Notifications
+# Waybar is started below via exec_always after killing stale instances.
+
+# Export Wayland environment to systemd (needed for xdg-desktop-portal-wlr)
+exec dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=sway
+exec systemctl --user import-environment WAYLAND_DISPLAY XDG_CURRENT_DESKTOP
+
+# Startup programs
+exec /usr/lib/x86_64-linux-gnu/libexec/polkit-kde-authentication-agent-1
+exec_always swaync
+exec_always bash -c "pkill waybar || true; sleep 0.5; waybar &"
+
+# Floating Rules
+for_window [app_id="Alacritty" title="^pulsemixer$"] floating enable
+for_window [app_id="Alacritty" title="^nmtui$"] floating enable
+for_window [app_id="com.rtosta.zapzap"] fullscreen disable
+for_window [app_id="org.vinegarhq.Sober"] shortcuts_inhibitor enable
+
+# Application Launchers
+bindsym $mod+t exec $term
+bindsym $mod+e exec $filemanager
+bindsym $mod+r exec $menu
+
+# Apps
+bindsym $mod+z exec /home/zambao/WALC/dist/WALC-0.3.3.AppImage
+bindsym $mod+f exec firefox
+bindsym $mod+d exec flatpak run com.discordapp.Discord
+bindsym $mod+v exec flatpak run com.visualstudio.code
+bindsym $mod+s exec spotify
+bindsym $mod+F2 exec flatpak run --env=NIXOS_OZONE_WL=1 com.slack.Slack
+bindsym $mod+c exec rofimoji
+bindsym $mod+Shift+n exec swaync-client -t -sw
+bindsym $mod+n exec clipton
+
+# Change theme
+bindsym $mod+g exec ~/.config/sway/scripts/rofi/theme-picker.sh
+
+# Hide waybar
+bindsym $mod+ctrl+h exec pkill -SIGUSR1 waybar
+
+# Multimedia keys
+bindsym xf86audioraisevolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+
+bindsym xf86audiolowervolume exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-
+bindsym xf86audiomute exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle
+bindsym xf86AudioMicMute exec wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle
+bindsym XF86AudioPlay exec playerctl play-pause
+bindsym XF86AudioPause exec playerctl play-pause
+bindsym XF86AudioNext exec playerctl next
+bindsym XF86AudioPrev exec playerctl previous
+bindsym XF86AudioStop exec playerctl stop
+bindsym xf86Sleep exec systemctl suspend
+
+# Screenshot
+bindsym $mod+Print exec grim
+bindsym $mod+Shift+Print exec grim -g "$(slurp)"
+bindsym $mod+Shift+p exec grim -g "$(slurp -p)" -t ppm - | convert - -format '%[pixel:p{0,0}]' txt:- | grep -o '#[0-9A-Fa-f]\{6\}' | wl-copy
+bindsym $mod+F3 exec grim -g "$(slurp)" - | wl-copy && notify-send "Screenshot copiado!"
+
+# Window management
+floating_modifier $mod
+
+# Kill, reload, lock, exit
+bindsym $mod+q kill
+bindsym $mod+alt+l exec $lock
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+e exec swaynag -t warning -m 'You pressed the exit shortcut. Do you really want to exit sway? This will end your Wayland session.' -B 'Yes, exit sway' 'swaymsg exit'
+
+# Focus movement
+# Usando apenas setas para evitar conflitos no teclado BR
+bindsym $mod+Left   focus left
+bindsym $mod+Down   focus down
+bindsym $mod+Up     focus up
+bindsym $mod+Right  focus right
+
+# Move windows
+bindsym $mod+Shift+Left  move left
+bindsym $mod+Shift+Down  move down
+bindsym $mod+Shift+Up    move up
+bindsym $mod+Shift+Right move right
+
+# Workspaces
+## Switch
+bindsym $mod+1 workspace number 1
+bindsym $mod+2 workspace number 2
+bindsym $mod+3 workspace number 3
+bindsym $mod+4 workspace number 4
+bindsym $mod+5 workspace number 5
+bindsym $mod+6 workspace number 6
+bindsym $mod+7 workspace number 7
+bindsym $mod+8 workspace number 8
+bindsym $mod+9 workspace number 9
+bindsym $mod+0 workspace number 10
+bindsym $mod+Ctrl+1 workspace number 11
+bindsym $mod+Ctrl+2 workspace number 12
+bindsym $mod+Ctrl+3 workspace number 13
+bindsym $mod+Ctrl+4 workspace number 14
+bindsym $mod+Ctrl+5 workspace number 15
+bindsym $mod+Tab workspace next
+
+# Move (usando Ctrl+Shift para evitar conflito com teclado BR)
+bindsym Ctrl+Shift+1 move container to workspace number 1
+bindsym Ctrl+Shift+2 move container to workspace number 2
+bindsym Ctrl+Shift+3 move container to workspace number 3
+bindsym Ctrl+Shift+4 move container to workspace number 4
+bindsym Ctrl+Shift+5 move container to workspace number 5
+bindsym Ctrl+Shift+6 move container to workspace number 6
+bindsym Ctrl+Shift+7 move container to workspace number 7
+bindsym Ctrl+Shift+8 move container to workspace number 8
+bindsym Ctrl+Shift+9 move container to workspace number 9
+bindsym Ctrl+Shift+0 move container to workspace number 10
+bindsym $mod+Ctrl+Shift+1 move container to workspace number 11
+bindsym $mod+Ctrl+Shift+2 move container to workspace number 12
+bindsym $mod+Ctrl+Shift+3 move container to workspace number 13
+bindsym $mod+Ctrl+Shift+4 move container to workspace number 14
+bindsym $mod+Ctrl+Shift+5 move container to workspace number 15
+
+# Layouts
+bindsym $mod+b splith
+bindsym $mod+ctrl+v splitv
+bindsym $mod+ctrl+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+ctrl+e layout toggle split
+bindsym $mod+Shift+f fullscreen
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+a focus parent
+
+# Resize Mode
+mode "resize" {
+    bindsym $left  resize shrink width 10px
+    bindsym $down  resize grow height 10px
+    bindsym $up    resize shrink height 10px
+    bindsym $right resize grow width 10px
+    bindsym Left   resize shrink width 10px
+    bindsym Down   resize grow height 10px
+    bindsym Up     resize shrink height 10px
+    bindsym Right  resize grow width 10px
+    bindsym Return mode "default"
+    bindsym Escape mode "default"
+}
+bindsym $mod+Shift+r mode "resize"
+
+# SwayFX - Efeitos visuais
+corner_radius 10
+blur enable
+blur_passes 3
+blur_radius 5
+shadows enable
+shadows_on_csd enable
+shadow_blur_radius 15
+default_dim_inactive 0.08
+dim_inactive_colors.unfocused #000000AA
+layer_effects "waybar" blur enable; shadows enable; corner_radius 10
+
+# Additional configs
+## Theme
+include /home/zambao/.config/sway/themes/gruvbox-material-dark/sway/config-gruvbox-material-dark
+
+# Bordas finas para os cantos arredondados ficarem visíveis
+default_border pixel 2
+default_floating_border pixel 2
+
+# Cores de borda discretas (cinza escuro)
+client.focused          #45403d #45403d #ddc7a1 #45403d #45403d
+client.focused_inactive #32302f #32302f #928374 #32302f #32302f
+client.unfocused        #282828 #282828 #928374 #282828 #282828
+client.urgent           #ea6962 #ea6962 #ddc7a1 #ea6962 #ea6962
+
+include /etc/sway/config.d/*
